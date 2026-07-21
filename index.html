@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>18 Homes Subdivision — Project Completion Analysis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root{
+    --navy: #14213D;
+    --navy-deep: #0B1526;
+    --slate: #3F4A5C;
+    --line: #D9DEE4;
+    --paper: #FAFAF8;
+    --gold: #A9852F;
+    --gold-light: #C9A961;
+    --green: #2F6844;
+    --red: #8C3A2B;
+    --red-tint: #F7EEEC;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    background: #E9E7E1;
+    font-family: 'Inter', sans-serif;
+    color: var(--navy-deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 12px;
+  }
+
+  .sheet{
+    width: 100%;
+    max-width: 900px;
+    background: var(--paper);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 12px 40px rgba(20,33,61,0.12);
+    border-top: 6px solid var(--navy);
+  }
+
+  /* Print bar — top of page, above everything */
+  .print-bar{
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto 14px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .print-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--paper);
+    color: var(--navy-deep);
+    border: 1.5px solid var(--navy);
+    padding: 10px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(20,33,61,0.12);
+  }
+  .print-btn:hover{ background: #F1EFE9; }
+  .toggle-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--paper);
+    color: var(--navy-deep);
+    border: 1.5px solid var(--slate);
+    padding: 10px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(20,33,61,0.12);
+  }
+  .toggle-btn:hover{ background: #F1EFE9; }
+  .toggle-btn.active{
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  body.hide-proforma .proforma-only{ display: none !important; }
+  body:not(.hide-proforma) .actuals-only{ display: none !important; }
+
+  /* Header */
+  .head{
+    padding: 30px 44px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .head .eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .head h1{
+    font-family: 'Source Serif 4', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--navy-deep);
+    letter-spacing: -0.01em;
+  }
+  .head .project-tag{
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+  .head .sub{
+    font-size: 12.5px;
+    color: var(--slate);
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .head .asof{
+    text-align: right;
+    font-size: 12px;
+    color: var(--slate);
+  }
+  .head .asof strong{
+    display:block;
+    font-size: 14px;
+    color: var(--navy-deep);
+  }
+
+  .body{ padding: 8px 44px 26px; }
+
+  /* Quick Reference strip */
+  .snapshot{
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--line);
+    margin: 18px 0 26px;
+    border: 1px solid var(--line);
+  }
+  .snap-cell{
+    background: var(--paper);
+    padding: 10px 9px;
+  }
+  .snap-cell .label{
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .snap-cell .value{
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy-deep);
+  }
+  .snap-cell.hero{
+    background: var(--paper);
+    border-top: 3px solid var(--navy);
+  }
+  .snap-cell.hero .label{ color: var(--slate); }
+  .snap-cell.hero .value{ color: var(--navy); font-size: 16px; }
+  .snap-cell .value.red{ color: var(--red); }
+  .snap-cell .value.green{ color: var(--green); }
+  .snap-cell .item-detail{
+    font-size: 6.8px;
+    color: var(--slate);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+  .snap-cell.hero .item-detail{ color: var(--slate); }
+
+  /* Section */
+  .section{ margin-bottom: 22px; }
+  .section-title{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .section-title .num{
+    font-family: 'Source Serif 4', serif;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .section-title h2{
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--navy-deep);
+  }
+  .section-title .rule{
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    margin-left: 4px;
+  }
+
+  /* Highlighted priority callout (Section 02) */
+  .priority-box{
+    border: 1.5px solid var(--red);
+    background: var(--red-tint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+  }
+  .priority-box .desc .tag{
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .priority-box .desc .lender{
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy-deep);
+  }
+  .priority-box .desc .desc-line{
+    font-size: 12px;
+    color: var(--slate);
+    margin-top: 2px;
+  }
+  .priority-box .amount{
+    font-family: 'Source Serif 4', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--red);
+    white-space: nowrap;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.financing td, table.financing th{
+    padding: 8px 4px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  table.financing th{
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate);
+    font-weight: 600;
+    padding-bottom: 8px;
+  }
+  table.financing td.amt, table.financing th.amt{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--navy-deep);
+  }
+  table.financing tr.total td{
+    border-bottom: none;
+    border-top: 2px solid var(--navy);
+    font-weight: 700;
+    padding-top: 10px;
+  }
+  table.financing tr.flag td{
+    color: var(--red);
+  }
+  table.financing td.amt.neg, table.financing tr.total td.amt.neg{
+    color: var(--red);
+  }
+  table.financing td.amt.zero{
+    color: var(--slate);
+  }
+
+  .two-col{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .mini-table td{
+    padding: 6px 4px;
+    font-size: 12.5px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .mini-table td.amt{
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .mini-table tr.total td{
+    border-bottom: none;
+    border-top: 1.5px solid var(--navy);
+    font-weight: 700;
+    padding-top: 8px;
+  }
+
+  .econ-row{
+    display: flex;
+    gap: 18px;
+    margin-top: 4px;
+  }
+  .econ-card{
+    flex: 1;
+    background: var(--paper);
+    color: var(--navy-deep);
+    padding: 16px 18px;
+    border: 1px solid var(--navy);
+    border-top: 3px solid var(--navy);
+  }
+  .econ-card .label{
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+  .econ-card .value{
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy-deep);
+  }
+  .econ-card.accent{
+    border-top: 3px solid var(--gold);
+  }
+  .econ-card.accent .value{
+    color: var(--gold);
+  }
+  .econ-card .item-detail{
+    font-size: 9px;
+    color: var(--slate);
+    margin-top: 5px;
+  }
+
+  .note{
+    font-size: 11.5px;
+    color: var(--slate);
+    background: #F1EFE9;
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px;
+    margin-top: 6px;
+  }
+
+  .footer{
+    padding: 16px 44px 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--slate);
+  }
+  .footer .conf{
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  @page{
+    size: letter;
+    margin: 0.35in;
+  }
+
+  @media print{
+    body{ background: white; padding: 0; display: block; }
+    .print-bar{ display: none; }
+    .sheet{
+      box-shadow: none;
+      border-top: 3.18px solid var(--navy);
+      max-width: 100%;
+    }
+    .head{ padding: 0 0 3.97px; margin-bottom: 0.8px; }
+    .head h1{ font-size: 15.88px; }
+    .head .sub{ font-size: 8.34px; }
+    .head .eyebrow{ font-size: 7.54px; margin-bottom: 1.58px; }
+    .head .project-tag{ font-size: 9.12px; margin-top: 0.8px; }
+    .body{ padding: 1.58px 0 0; }
+    .snapshot{ margin: 3.97px 0 6.35px; }
+    .snap-cell{ padding: 3.3px 3.3px; }
+    .snap-cell .label{ font-size: 5.82px; margin-bottom: 0.78px; line-height: 1.15; }
+    .snap-cell .value{ font-size: 8.54px; }
+    .snap-cell.hero .value{ font-size: 9.51px; }
+    .snap-cell .item-detail{ font-size: 4.66px; margin-top: 0.97px; line-height: 1.2; }
+    .section{ margin-bottom: 3.18px; page-break-inside: avoid; }
+    .section-title{ margin-bottom: 2.39px; }
+    .section-title h2{ font-size: 9.91px; }
+    table{ font-size: 8.34px; }
+    table.financing td, table.financing th{ padding: 1.98px 3.18px; }
+    table.financing th{ padding-bottom: 1.98px; }
+    table.financing tr.total td{ padding-top: 2.39px; }
+    .mini-table td{ padding: 0.95px 3.18px; font-size: 8.34px; }
+    .mini-table tr.total td{ padding-top: 1.98px; }
+    .note{ font-size: 7.54px; padding: 1.98px 5.56px; margin-top: 1.19px; line-height: 1.2; }
+    .econ-row{ margin-top: 1.19px; }
+    .econ-card{ padding: 3.97px 7.14px; }
+    .econ-card .label{ font-size: 7.54px; margin-bottom: 0.95px; }
+    .econ-card .value{ font-size: 11.12px; }
+    .econ-card .item-detail{ font-size: 5.96px; margin-top: 0.95px; }
+    .priority-box{ padding: 5.56px 9.53px; }
+    .priority-box .amount{ font-size: 13.5px; }
+    .priority-box .desc .lender{ font-size: 8.73px; }
+    .priority-box .desc .desc-line{ font-size: 7.54px; }
+    .priority-box .desc .tag{ font-size: 6.74px; }
+    .footer{ padding: 2.39px 0 0; font-size: 7.54px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button class="print-btn" onclick="window.print()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Print / Save PDF
+  </button>
+  <button class="toggle-btn" id="proformaToggle" onclick="toggleProforma()">Hide Pro Forma Costs</button>
+</div>
+
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <div class="eyebrow">Pedison USA Corporation · Structured Finance &amp; Capital Solutions</div>
+      <h1>18 Homes Subdivision</h1>
+      <div class="project-tag">Red Oak Gardens</div>
+      <div class="sub">Project Completion Analysis — Project Overview</div>
+    </div>
+    <div class="asof">
+      As of<strong>July 21, 2026</strong>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">01</span>
+        <h2>Quick Reference</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="snapshot">
+        <div class="snap-cell hero">
+          <div class="label">Total Investment to Date =</div>
+          <div class="value">$4,728,542.96</div>
+          <div class="item-detail">PlainsCapital $1,178,542.96 + D. Basu $2,500,000 + Brown Equity $950,000 + CC Debt $100,000</div>
+        </div>
+        <div class="snap-cell">
+          <div class="label">Total Payoff Due Today</div>
+          <div class="value">$3,778,542.96</div>
+          <div class="item-detail">PlainsCapital $1,178,542.96 + D. Basu $2,500,000 + CC Debt $100,000</div>
+        </div>
+        <div class="snap-cell">
+          <div class="label">Priority Lien Payoff</div>
+          <div class="value">$588,759.29</div>
+          <div class="item-detail">PlainsCapital Bank — Infrastructure Loan Payoff (Loan 3395663-100)</div>
+        </div>
+        <div class="snap-cell">
+          <div class="label">All-In Project Cost</div>
+          <div class="value">$11,282,778.96</div>
+          <div class="item-detail">Capital to Date $4,728,542.96 + Carrying $1,004,236 + Construction $4,500,000 + Pedison Fees $1,050,000</div>
+        </div>
+        <div class="snap-cell">
+          <div class="label">17-Mo. Carrying Costs</div>
+          <div class="value red">$1,004,236</div>
+          <div class="item-detail">Operating &amp; Carrying $761,236 + Taxes/Insurance/Interest $243,000</div>
+        </div>
+        <div class="snap-cell">
+          <div class="label">Projected Revenue (18 Homes)</div>
+          <div class="value green">$11,250,000</div>
+          <div class="item-detail">18 homes × $625,000 avg. sale price</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">02</span>
+        <h2>Priority Lien Payoff — Required Action</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="priority-box">
+        <div class="desc">
+          <div class="tag">Immediate Action Item</div>
+          <div class="lender">PlainsCapital Bank — Infrastructure Loan Payoff (Loan 3395663-100)</div>
+          <div class="desc-line">Gateway obligation ahead of remaining PlainsCapital property loans</div>
+        </div>
+        <div class="amount">$588,759.29</div>
+      </div>
+      <div class="note">This payoff must be paid to gain first lien position, enabling the subdivision's remaining lots to be leveraged for construction financing on the 18 remaining homes. Figure reflects the official PlainsCapital payoff statement dated 7/20/2026, good through the 8/19/2026 closing date; funds received after that date accrue additional per diem interest.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">03</span>
+        <h2>Sources of Capital &amp; Total Payoff Due Today</h2>
+        <span class="rule"></span>
+      </div>
+      <table class="financing">
+        <tr>
+          <th>Lender / Investor</th>
+          <th>Description</th>
+          <th class="amt">Balance</th>
+        </tr>
+        <tr>
+          <td>PlainsCapital Bank</td>
+          <td>Infrastructure Loan Payoff (Loan 3395663-100)</td>
+          <td class="amt">$588,759.29</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital Bank</td>
+          <td>122 Yvonne St., Red Oak, TX 75154 (Loan 3395663-103)</td>
+          <td class="amt">$338,803.05</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital Bank</td>
+          <td>117 Yvonne St., Red Oak, TX 75154 (Loan 3395663-102)</td>
+          <td class="amt">$207,302.08</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital Bank</td>
+          <td>130 Yvonne St., Red Oak, TX 75154 (Loan 3395663-104)</td>
+          <td class="amt">$43,678.54</td>
+        </tr>
+        <tr>
+          <td>Dhiman Basu</td>
+          <td>Capital / Lender Balance</td>
+          <td class="amt">$2,500,000</td>
+        </tr>
+        <tr class="flag">
+          <td>Credit Card Debt</td>
+          <td>Outstanding balance (project-related)</td>
+          <td class="amt">$100,000</td>
+        </tr>
+        <tr class="total">
+          <td colspan="2">Total Due Today (All Debts &amp; Liens)</td>
+          <td class="amt">$3,778,542.96</td>
+        </tr>
+        <tr>
+          <td>Robert &amp; Gina Brown</td>
+          <td>Owner Equity Investment</td>
+          <td class="amt">$950,000</td>
+        </tr>
+        <tr class="total">
+          <td colspan="2">Total Capital Deployed to Date (incl. Equity)</td>
+          <td class="amt">$4,728,542.96</td>
+        </tr>
+      </table>
+      <div class="note">PlainsCapital balances reflect official payoff statements dated 7/20/2026, valid through the 8/19/2026 closing date; funds received after that date accrue additional per diem interest. Owner equity is treated as sponsor capital rather than a third-party lien and is excluded from the Total Due Today figure. Loans 3395663-102 and 3395663-104 carry undrawn draw capacity of $181,679.70 and $321,755.78, respectively, which may increase these balances if drawn before closing. The Branding engagement fee is tracked as a project cost in Section 07, not as a capital-sourced debt here.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">04</span>
+        <h2>Payoff Statement Variance Analysis</h2>
+        <span class="rule"></span>
+      </div>
+      <table class="financing">
+        <tr>
+          <th>Loan</th>
+          <th>Description</th>
+          <th class="amt">Prior Estimate</th>
+          <th class="amt">Verified Principal</th>
+          <th class="amt">Variance</th>
+        </tr>
+        <tr>
+          <td>PlainsCapital 3395663-100</td>
+          <td>Infrastructure Loan Payoff</td>
+          <td class="amt">$581,500.00</td>
+          <td class="amt">$581,500.00</td>
+          <td class="amt zero">$0.00</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital 3395663-103</td>
+          <td>122 Yvonne St., Red Oak, TX 75154</td>
+          <td class="amt">$340,000.00</td>
+          <td class="amt">$335,000.00</td>
+          <td class="amt neg">$(5,000.00)</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital 3395663-102</td>
+          <td>117 Yvonne St., Red Oak, TX 75154</td>
+          <td class="amt">$387,000.00</td>
+          <td class="amt">$205,320.30</td>
+          <td class="amt neg">$(181,679.70)</td>
+        </tr>
+        <tr>
+          <td>PlainsCapital 3395663-104</td>
+          <td>130 Yvonne St., Red Oak, TX 75154</td>
+          <td class="amt">$335,000.00</td>
+          <td class="amt">$43,244.22</td>
+          <td class="amt neg">$(291,755.78)</td>
+        </tr>
+        <tr class="total">
+          <td colspan="2">Total Variance (Principal Basis)</td>
+          <td class="amt">$1,643,500.00</td>
+          <td class="amt">$1,165,064.52</td>
+          <td class="amt neg">$(478,435.48)</td>
+        </tr>
+      </table>
+      <div class="note">Variance measured on unpaid principal, matching the basis used in the prior estimate. The model in Section 03 above uses Total Amount Due (principal + accrued interest through 8/19/2026 + $25 payoff fee per loan), which adds $13,478.44 in aggregate on top of the verified principal balances shown here. This is why Section 03's PlainsCapital total ($1,178,542.96) differs from the verified principal total ($1,165,064.52) in this table. Prior estimates for 117 and 130 Yvonne St closely match each loan's total facility size including undrawn draw capacity, suggesting the original figures may have reflected available credit rather than outstanding balance; confirmation requested from Gina Brown.</div>
+    </div>
+
+    <div class="section proforma-only">
+      <div class="section-title">
+        <span class="num">05</span>
+        <h2>Projected Costs — 17-Month Window (Through Dec 31, 2027)</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="two-col">
+        <table class="mini-table">
+          <tr><td>Property Taxes</td><td class="amt">$45,000</td></tr>
+          <tr><td>Insurance</td><td class="amt">$11,000</td></tr>
+          <tr><td>Interest Expense</td><td class="amt">$187,000</td></tr>
+          <tr class="total"><td>Taxes, Insurance &amp; Interest</td><td class="amt">$243,000</td></tr>
+        </table>
+        <table class="mini-table">
+          <tr><td>Payroll*</td><td class="amt">$245,000</td></tr>
+          <tr><td>Permits</td><td class="amt">$272,000</td></tr>
+          <tr><td>Fuel &amp; Equipment Rental</td><td class="amt">$68,000</td></tr>
+          <tr><td>Credit Card Debt</td><td class="amt">$100,000</td></tr>
+          <tr><td>Office Rent</td><td class="amt">$38,811</td></tr>
+          <tr><td>Other Operating (HOA, Utilities, Storage)</td><td class="amt">$37,425</td></tr>
+          <tr class="total"><td>Operating &amp; Carrying Costs</td><td class="amt">$761,236</td></tr>
+        </table>
+      </div>
+      <div class="note">*Payroll confirmed by Robert Brown as covering the period from now through December 2027.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">06</span>
+        <h2>Construction Economics — Per Home</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="econ-row">
+        <div class="econ-card">
+          <div class="label">Avg. Hard Construction Cost</div>
+          <div class="value">$250,000</div>
+          <div class="item-detail">$4,500,000 total ÷ 18 homes</div>
+        </div>
+        <div class="econ-card accent">
+          <div class="label">Avg. Gross Sales Price</div>
+          <div class="value">$625,000</div>
+          <div class="item-detail">$11,250,000 total ÷ 18 homes</div>
+        </div>
+      </div>
+      <div class="note">Construction cost reflects hard costs only; excludes land, financing, infrastructure, permits, interest, insurance, and overhead.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="num">07</span>
+        <h2 class="proforma-only" style="display:inline">Total Project Cost — All-In Through Completion</h2>
+        <h2 class="actuals-only" style="display:inline">Total Project Cost — Capital Deployed to Date</h2>
+        <span class="rule"></span>
+      </div>
+
+      <table class="mini-table proforma-only">
+        <tr><td>Capital Deployed to Date (Sec. 03)</td><td class="amt">$4,728,542.96</td></tr>
+        <tr><td>Projected Operating &amp; Carrying Costs (17-Mo.)</td><td class="amt">$761,236</td></tr>
+        <tr><td>Projected Taxes, Insurance &amp; Interest (17-Mo.)</td><td class="amt">$243,000</td></tr>
+        <tr><td>Construction Cost to Complete (18 Homes &times; $250,000)</td><td class="amt">$4,500,000</td></tr>
+        <tr><td>Pedison Capital Raise Fee (10% of $4.5M)</td><td class="amt">$450,000</td></tr>
+        <tr><td>Capital Formation, Structuring &amp; Capital Raise Engagement Fee</td><td class="amt">$300,000</td></tr>
+        <tr><td>Branding Engagement Fee (Total Contract Value)</td><td class="amt">$300,000</td></tr>
+        <tr class="total"><td>All-In Project Cost Through Completion</td><td class="amt">$11,282,778.96</td></tr>
+      </table>
+      <div class="note proforma-only">Cost to date (Sec. 03) includes PlainsCapital debt (verified per official payoff statements dated 7/20/2026, valid through the 8/19/2026 closing), Dhiman Basu capital, Brown owner equity, and outstanding credit card debt. Construction cost to complete reflects hard costs only for the 18 remaining homes (Sec. 06); it excludes land, permits, financing, interest, insurance, and overhead already captured elsewhere in this total. Add-in also reflects the full 17-month carrying cost projection through Dec 31, 2027, plus Pedison's fees across both signed engagements. Pedison holds two engagements: Capital Formation, Structuring &amp; Capital Raise (a $300,000 fixed engagement fee plus a $450,000 success fee equal to 10% of the $4.5M capital raised, for $750,000 total), and Branding ($300,000 total contract value). Combined engagement value across both is $1,050,000. The $300,000 fixed engagement fee and the $450,000 success fee both remain open and are due upon successful completion of the capital raise; neither has been paid to date. Of the $300,000 Branding total, $150,000 was already paid via down payment and $150,000 remains outstanding, payable at $5,000 per month. Against the $11,250,000 projected revenue from all 18 home sales (Sec. 06), this All-In cost leaves a projected margin of approximately negative $32,778.96 before any sale-side closing costs or commissions, which are not yet reflected in this model.</div>
+
+      <table class="mini-table actuals-only">
+        <tr><td>PlainsCapital Bank (4 loans)</td><td class="amt">$1,178,542.96</td></tr>
+        <tr><td>Dhiman Basu (private capital)</td><td class="amt">$2,500,000</td></tr>
+        <tr><td>Robert &amp; Gina Brown (owner equity)</td><td class="amt">$950,000</td></tr>
+        <tr><td>Credit Card Debt (outstanding)</td><td class="amt">$100,000</td></tr>
+        <tr><td>Pedison Capital Raise Fee (10% of $4.5M)</td><td class="amt">$450,000</td></tr>
+        <tr><td>Capital Formation, Structuring &amp; Capital Raise Engagement Fee</td><td class="amt">$300,000</td></tr>
+        <tr><td>Branding Engagement Fee (Total Contract Value)</td><td class="amt">$300,000</td></tr>
+        <tr class="total"><td>Total Capital Deployed to Date + Fees</td><td class="amt">$5,778,542.96</td></tr>
+      </table>
+      <div class="note actuals-only">Actuals plus Pedison's fees across both signed engagements. Excludes the 17-month projected operating, carrying, tax, insurance, and interest costs, and the construction cost to complete the 18 remaining homes, all shown when Pro Forma Costs are included. Pedison holds two engagements: Capital Formation, Structuring &amp; Capital Raise (a $300,000 fixed engagement fee plus a $450,000 success fee equal to 10% of the $4.5M capital raised, for $750,000 total), and Branding ($300,000 total contract value). Combined engagement value across both is $1,050,000. The $300,000 fixed engagement fee and the $450,000 success fee both remain open and are due upon successful completion of the capital raise; neither has been paid to date. Of the $300,000 Branding total, $150,000 was already paid via down payment and $150,000 remains outstanding, payable at $5,000 per month.</div>
+    </div>
+
+    <div class="section proforma-only">
+      <div class="section-title">
+        <span class="num">08</span>
+        <h2>Distressed Completion — Net Proceeds Waterfall (Investor Basis)</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="note">Section 07 measures margin on a full accounting basis — every dollar ever put into the project, including Brown owner equity, is treated as cost against revenue, producing a projected margin of approximately negative $32,778.96. That is the right lens for the Sponsors' own books. It is the wrong lens for a capital partner being asked to fund completion, because it assumes the Browns' $950,000 equity must be recovered before anyone else sees a return. Under the distressed-completion structure, that equity is instead treated as subordinated risk capital — already at risk, not scheduled for repayment ahead of completion. The waterfall below reflects that basis.</div>
+
+      <table class="financing">
+        <tr>
+          <th>Item</th>
+          <th></th>
+          <th class="amt">Amount</th>
+        </tr>
+        <tr>
+          <td colspan="2">Existing Senior Obligations (PlainsCapital + D. Basu + Credit Cards)</td>
+          <td class="amt">$3,778,542.96</td>
+        </tr>
+        <tr>
+          <td colspan="2">New Construction Capital (18 homes &times; $250,000)</td>
+          <td class="amt">$4,500,000.00</td>
+        </tr>
+        <tr>
+          <td colspan="2">Sponsor Equity — Robert &amp; Gina Brown (subordinated, not scheduled for repayment)</td>
+          <td class="amt">$950,000.00</td>
+        </tr>
+        <tr class="total">
+          <td colspan="2">Total Capital at Risk</td>
+          <td class="amt">$9,228,542.96</td>
+        </tr>
+      </table>
+
+      <table class="mini-table" style="margin-top:14px;">
+        <tr><td>Projected Gross Sales Revenue (18 homes @ $625,000 avg.)</td><td class="amt">$11,250,000</td></tr>
+        <tr><td>Less: Existing Senior Obligations</td><td class="amt neg">$(3,778,542.96)</td></tr>
+        <tr><td>Less: Construction Capital Repayment</td><td class="amt neg">$(4,500,000)</td></tr>
+        <tr><td>Less: Operating &amp; Carrying Costs</td><td class="amt neg">$(761,236)</td></tr>
+        <tr><td>Less: Taxes, Insurance &amp; Interest</td><td class="amt neg">$(243,000)</td></tr>
+        <tr><td>Less: Pedison Fees (assuming fully triggered)</td><td class="amt neg">$(1,050,000)</td></tr>
+        <tr class="total"><td>Residual Before Selling Costs, Commissions &amp; Closing Costs</td><td class="amt">$917,221</td></tr>
+      </table>
+      <div class="note">This residual is not yet reduced by real estate commissions, title/escrow, warranty reserves, or contingency. It also does not resolve whether the $4.5M construction draw must additionally fund carrying costs and an interest reserve, or whether those are serviced separately from operations and closings as homes sell — that should be confirmed with the Sponsors. Builder compensation is capped at the fixed $250,000-per-home construction budget with no separate developer spread, which keeps builder profit from competing with this residual.</div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span>Prepared by Lawrence Hill, Pedison USA Corporation, internal planning use</span>
+    <span class="conf">v4.0 · 2026-07-21 18:15 CT · LH</span>
+  </div>
+
+</div>
+
+<script>
+  function toggleProforma(){
+    document.body.classList.toggle('hide-proforma');
+    var btn = document.getElementById('proformaToggle');
+    var hidden = document.body.classList.contains('hide-proforma');
+    btn.textContent = hidden ? 'Show Pro Forma Costs' : 'Hide Pro Forma Costs';
+    btn.classList.toggle('active', hidden);
+  }
+</script>
+
+</body>
+</html>
